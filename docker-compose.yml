@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+  app:
+    build: ./app
+    image: devops-lab:v1
+    environment:
+      - REDIS_HOST=redis
+    networks:
+      - backend
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  nginx:
+    build: ./nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - app
+    networks:
+      - backend
+
+volumes:
+  redis_data:
+
+networks:
+  backend:
